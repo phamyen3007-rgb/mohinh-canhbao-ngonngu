@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <title>Mô hình cảnh báo hành vi ngôn ngữ – THPT Lê Quý Đôn</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <script src="/_sdk/element_sdk.js"></script>
+
+    <style>
+      body {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg: #e0f2ff;
+        --card-bg: #ffffff;
+        --border: #bfdbfe;
+        --text-main: #0f172a;
+        --text-sub: #475569;
+        --accent: #2563eb;
+        --safe: #1d4ed8;   /* xanh dương cho an toàn */
+        --level1: #16a34a; /* xanh lá cho mức 1 */
+        --level2: #eab308; /* vàng cho mức 2 */
+        --level3: #dc2626; /* đỏ cho mức 3 */
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #e0f2ff, #ffffff);
+        color: var(--text-main);
+        min-height: 100%;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .app-container {
+        max-width: 1100px;
+        width: 100%;
+        background: var(--card-bg);
+        border-radius: 18px;
+        box-shadow: 0 18px 40px rgba(37, 99, 235, 0.18);
+        border: 1px solid var(--border);
+        padding: 24px 26px 24px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+      }
+
+      .title-block {
+        max-width: 670px;
+      }
+
+      h1 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 4px;
+      }
+
+      .subtitle {
+        font-size: 13px;
+        color: var(--text-sub);
+        line-height: 1.4;
+      }
+
+      .badge {
+        align-self: flex-start;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+      }
+
+      .content {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 18px;
+      }
+
+      @media (max-width: 860px) {
+        .content {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: #f0f9ff;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 14px 16px 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+
+      .card-desc {
+        font-size: 12px;
+        color: var(--text-sub);
+        line-height: 1.5;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 190px;
+        border-radius: 10px;
+        border: 1px solid #bfdbfe;
+        padding: 10px 11px;
+        font-size: 13px;
+        resize: vertical;
+        outline: none;
+        line-height: 1.5;
+        background: #ffffff;
+      }
+
+      textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+      }
+
+      .helper-text {
+        font-size: 11px;
+        color: var(--text-sub);
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        margin-top: 4px;
+      }
+
+      button {
+        border-radius: 999px;
+        border: none;
+        padding: 7px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+        box-shadow: 0 10px 18px rgba(37, 99, 235, 0.25);
+      }
+
+      .btn-primary:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 14px 24px rgba(37, 99, 235, 0.3);
+      }
+
+      .btn-secondary {
+        background: #e0f2fe;
+        color: #1e3a8a;
+        border: 1px solid #bfdbfe;
+      }
+
+      .btn-secondary:hover {
+        background: #bfdbfe;
+      }
+
+      .btn-small {
+        padding: 4px 10px;
+        font-size: 11px;
+      }
+
+      .result-card {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .risk-level {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+
+      .risk-safe {
+        background: rgba(29, 78, 216, 0.1);
+        color: var(--safe);
+        border: 1px solid rgba(29, 78, 216, 0.2);
+      }
+
+      .risk-level1 {
+        background: rgba(22, 163, 74, 0.1);
+        color: var(--level1);
+        border: 1px solid rgba(22, 163, 74, 0.2);
+      }
+
+      .risk-level2 {
+        background: rgba(234, 179, 8, 0.1);
+        color: var(--level2);
+        border: 1px solid rgba(234, 179, 8, 0.2);
+      }
+
+      .risk-level3 {
+        background: rgba(220, 38, 38, 0.1);
+        color: var(--level3);
+        border: 1px solid rgba(220, 38, 38, 0.2);
+      }
+
+      .analysis-section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .analysis-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+
+      .analysis-content {
+        font-size: 12px;
+        color: var(--text-sub);
+        line-height: 1.5;
+      }
+
+      .keywords-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .keyword-tag {
+        padding: 3px 8px;
+        background: #dbeafe;
+        color: #1e3a8a;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+
+      .loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        color: var(--text-sub);
+        font-size: 13px;
+      }
+
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid #e5e7eb;
+        border-top: 2px solid var(--accent);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .suggestions-container {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .suggestion-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .suggestion-item:hover {
+        background: #e0f2fe;
+        border-color: #60a5fa;
+        transform: translateY(-1px);
+      }
+
+      .suggestion-number {
+        background: var(--accent);
+        color: white;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 600;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .suggestion-text {
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--text-main);
+      }
+    </style>
+
+    <style>@view-transition { navigation: auto; }</style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+    <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+  </head>
+
+  <body>
+    <main class="app-container">
+      <header>
+        <div class="title-block">
+          <h1 id="main-title"><b>MÔ HÌNH CẢNH BÁO HÀNH VI NGÔN NGỮ</b></h1>
+          <p class="subtitle">
+            Hệ thống phân tích và đánh giá mức độ rủi ro – Đề tài của Nhóm nghiên cứu trường
+            <span id="school-name">THPT Lê Quý Đôn</span>
+          </p>
+        </div>
+        <div class="badge">AI Powered</div>
+      </header>
+
+      <div class="content">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Nhập văn bản cần phân tích</h2>
+          </div>
+          <p class="card-desc">
+            Nhập nội dung tin nhắn, bình luận hoặc đoạn hội thoại cần kiểm tra mức độ căng thẳng về hành vi ngôn ngữ.
+          </p>
+          <textarea id="textInput" placeholder="Nhập văn bản cần phân tích tại đây..."></textarea>
+          <p class="helper-text">
+            Hệ thống sẽ phân tích và đánh giá mức độ rủi ro dựa trên nội dung văn bản (kể cả khi viết sai chính tả hoặc dùng tiếng lóng).
+          </p>
+          <div class="actions">
+            <button type="button" class="btn-secondary" id="clearBtn">
+              <span>🗑️</span>
+              <span id="clear-button-text">Xóa</span>
+            </button>
+            <button type="button" class="btn-secondary" id="suggestBtn">
+              <span>💡</span>
+              <span id="suggest-button-text">Gợi ý diễn đạt tích cực</span>
+            </button>
+            <button type="button" class="btn-primary" id="analyzeBtn">
+              <span>🔍</span>
+              <span id="analyze-button-text">Phân tích</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Kết quả phân tích</h2>
+            <div class="actions">
+              <button type="button" class="btn-secondary btn-small" id="importBtn">📥 Nhập từ điển</button>
+              <button type="button" class="btn-secondary btn-small" id="exportBtn">📤 Xuất từ điển</button>
+            </div>
+          </div>
+          <div id="resultContainer">
+            <p class="card-desc">
+              Nhập văn bản và nhấn "Phân tích" để xem kết quả đánh giá mức độ rủi ro.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- input file ẩn dùng để nhập JSON -->
+      <input type="file" id="importFile" accept="application/json" style="display:none" />
+    </main>
+
+    <script>
+      const defaultConfig = {
+        main_title: "MÔ HÌNH CẢNH BÁO HÀNH VI NGÔN NGỮ",
+        school_name: "THPT Lê Quý Đôn",
+        input_placeholder: "Nhập văn bản cần phân tích tại đây...",
+        analyze_button_text: "Phân tích",
+        clear_button_text: "Xóa",
+        suggest_button_text: "Gợi ý diễn đạt tích cực"
+      };
+
+      // Dùng let để có thể cập nhật khi nhập từ điển mới
+      let riskKeywords = {
+        level3: [
+          // Từ ngữ bạo lực trực tiếp
+          "đập mày", "đánh mày", "tát mày", "giết mày", "mày chết với tao",
+          "đấm cho vỡ mặt", "đập nát mặt", "đập sml", "đập vcl", "tán vỡ mồm",
+          "mút đầu", "xử mày", "kéo hội xử mày", "tao không tha mày", "chết đi",
+          "đi chết đi", "biến đi", "cút", "cút mẹ", "đập chết", "chết cha",
+          "đập chết cha", "giết chết", "đánh chết", "tát chết", "đấm chết",
+          "chết mẹ", "chết bố", "chết gia đình", "đập chết mày", "giết chết mày",
+
+          // Xúc phạm bằng động vật
+          "đồ chó", "con chó", "thằng chó", "con lợn", "đồ lợn", "thằng lợn",
+          "đồ súc vật", "con súc vật", "thằng súc vật", "đồ heo", "con heo",
+          "thằng heo", "đồ bò", "con bò", "thằng bò", "đồ trâu", "con trâu", "thằng trâu",
+
+          // Từ ngữ thô tục nghiêm trọng
+          "đồ đĩ", "con đĩ", "thằng đĩ", "đồ khốn", "con khốn", "thằng khốn",
+          "đồ khốn nạn", "con khốn nạn", "đồ chết tiệt", "con chết tiệt", "thằng chết tiệt",
+
+          // Xúc phạm trí tuệ nghiêm trọng
+          "đồ đần", "con đần", "thằng đần", "đồ ngu", "con ngu", "thằng ngu",
+          "đồ điên", "con điên", "thằng điên", "đồ khùng", "con khùng", "thằng khùng",
+
+          // Từ ngữ rác rưởi
+          "mày là đồ rác rưởi", "rác rưởi", "thứ rác", "vô dụng", "đồ vô dụng", "đồ bỏ đi",
+          "ghê tởm", "kinh tởm", "nhìn phát muốn ói", "body shaming", "đồ mập",
+          "béo như heo", "xấu xí", "kinh dị", "đồ quỷ", "đồ mất dạy",
+          "mất dạy thật", "vô học", "mất nết", "phản bội", "đồ phản bội",
+          "loại phản", "đồ đú", "đồ mất nhân cách", "đồ cặn bã", "cặn bã xã hội",
+
+          // Xúc phạm nặng
+          "xúc phạm nặng", "mạt sát", "hạ nhục", "bôi nhọ", "miệt thị",
+          "xúc phạm danh dự", "lôi gia đình vào", "xúc phạm bố mẹ", "xúc phạm riêng tư",
+          "bóc phốt mày", "dọa đánh", "đe dọa", "văng tục",
+
+          // Từ viết tắt thô tục
+          "vcl", "vkl", "dm", "vl", "clm", "cc", "thứ mất nhân tính"
+        ],
+        level2: [
+          "ngu", "ngu quá", "ngu thật", "ngu vãi", "đồ ngu", "khùng", "điên",
+          "nói chuyện điên quá", "xàm quá", "bớt xàm", "xàm xí", "nhảm quá",
+          "nhạt quá", "quạo quá", "tức quá", "khó chịu vãi", "mày bị gì vậy",
+          "không ra gì", "thiếu não", "dốt thật", "mày dốt thế", "nhìn phát mệt",
+          "tao ghét mày", "tanh tưởi", "sống sai", "sống ảo quá", "nhục quá",
+          "xấu tính ghê", "cọc quá", "giận tím người", "cãi gì mà cãi", "cãi hoài",
+          "sủa gì vậy", "sủa hoài", "bớt sân si", "sân si quá", "cà chớn",
+          "tào lao", "bá đạo quá vậy", "mày có não không", "bị gì không",
+          "nhìn phát khó chịu", "nhìn giả tạo", "nhìn giả trân", "giả tạo vãi",
+          "cà khịa vừa thôi", "lươn lẹo", "điêu vãi", "vô duyên vãi", "bất lịch sự",
+          "vấn đề của mày", "ăn nói kỳ quá", "chê người ta hoài", "mệt mày ghê",
+          "cà tưng", "đồ ngốc", "đồ phiền phức", "mặt dày", "đu trend dở", "làm trò hề"
+        ],
+        level1: [
+          "cà khịa", "khịa nhẹ", "gắt nhẹ", "căng nha", "bớt căng", "kỳ ghê",
+          "lạ lùng ghê", "mệt ghê", "khó chịu ghê", "quạo nhẹ", "giận nhẹ",
+          "nản quá", "nản ghê", "bớt nói", "ôi trời", "trời ơi thiệt",
+          "phiền quá", "phiền nhẹ", "khó hiểu ghê", "gì vậy trời", "kỳ cục",
+          "mok", "mlem", "ơ kìa", "alo alo", "xàm nhẹ", "xàm ghê",
+          "nói chuyện kì ghê", "sai quá trời", "đùa đó", "mày đùa", "chán nhẹ",
+          "ngu ngu", "làm ơn bớt", "cần nghiêm túc lại", "ê bớt xạo", "bớt cà khịa"
+        ]
+      };
+
+      let positiveSuggestions = [
+        "Mình nghĩ chúng ta có thể bình tĩnh nói lại để hiểu nhau hơn.",
+        "Mình không đồng ý lắm, nhưng mình tôn trọng ý kiến của bạn.",
+        "Mình cảm thấy hơi khó chịu, nên mình xin phép nói rõ quan điểm của mình nhé.",
+        "Chỗ này mình hiểu khác, bạn giải thích thêm giúp mình được không?",
+        "Thay vì tranh cãi, tụi mình thử tìm cách giải quyết chung nha.",
+        "Mình góp ý với mong muốn mọi thứ tốt hơn, không phải để chỉ trích bạn.",
+        "Mình thấy câu nói này dễ khiến người khác buồn, tụi mình đổi cách diễn đạt nhẹ nhàng hơn được không?",
+        "Nếu có gì hiểu lầm thì tụi mình cùng nhau nói rõ để tránh xích mích nhé.",
+        "Mình đang hơi nóng, tụi mình tạm dừng một chút rồi nói chuyện tiếp sau nha.",
+        "Mình tôn trọng bạn, nên mình muốn góp ý thẳng nhưng vẫn nhẹ nhàng.",
+        "Mình mong là tụi mình có thể nói chuyện với nhau bằng thái độ tôn trọng hơn.",
+        "Mình sẽ cố gắng dùng lời nói tích cực hơn để cả hai bên đều thoải mái.",
+        "Mình nghĩ mỗi người có một góc nhìn, tụi mình lắng nghe nhau thêm một chút nha.",
+        "Nếu mình lỡ nói gì làm bạn buồn thì cho mình xin lỗi, mình sẽ rút kinh nghiệm.",
+        "Tụi mình cùng nhau giữ cuộc trò chuyện này nhẹ nhàng và tôn trọng nhé."
+      ];
+
+      let levelSuggestions = {
+        safe: [
+          "Bạn đang giao tiếp khá tích cực, hãy tiếp tục giữ cách nói tôn trọng như vậy nhé.",
+          "Câu này ổn rồi, bạn có thể gửi đi mà không lo làm người khác tổn thương.",
+          "Bạn đang sử dụng từ ngữ an toàn, chỉ cần chú ý thêm ngữ điệu khi nói trực tiếp."
+        ],
+        level1: [
+          "Bạn có thể giữ ý giống vậy nhưng thêm từ ngữ mềm hơn, ví dụ: 'Mình hơi chưa đồng ý, bạn giải thích thêm được không?'.",
+          "Câu nói đang hơi mỉa nhẹ, bạn thử chuyển sang cách góp ý thẳng nhưng lịch sự hơn.",
+          "Bạn có thể nói: 'Mình thấy chỗ này chưa ổn lắm, mình góp ý để bạn làm tốt hơn nha.'.",
+          "Thay vì tỏ thái độ khó chịu, bạn có thể mô tả cảm xúc: 'Mình đang hơi mệt nên dễ khó chịu, tụi mình nói chậm lại chút nha.'.",
+          "Bạn thử đổi sang câu hỏi mở, ví dụ: 'Bạn đang nghĩ gì khi làm như vậy? Mình muốn hiểu thêm.'."
+        ],
+        level2: [
+          "Câu nói này dễ làm người khác tổn thương, bạn có thể đổi sang: 'Mình thấy việc này chưa phù hợp, mình góp ý chân thành nha.'.",
+          "Bạn đang dùng từ khá nặng, thử nói: 'Mình không thoải mái với cách làm này, mình nói rõ lý do được không?'.",
+          "Thay vì dán nhãn người khác, hãy tập trung vào hành vi: 'Việc này làm mình buồn, tụi mình tìm cách khác được không?'.",
+          "Bạn có thể dùng câu: 'Mình biết ai cũng có lúc sai, tụi mình sửa lại cùng nhau nhen.'.",
+          "Trước khi gửi, hãy hỏi: 'Nếu người khác nói với mình bằng câu này, mình có buồn không?' rồi điều chỉnh lại cho nhẹ hơn."
+        ],
+        level3: [
+          "Câu nói này đang ở mức rất căng thẳng, tốt nhất bạn không nên gửi. Hãy xóa đi và nghỉ một chút trước khi trả lời.",
+          "Thay vì đe dọa hay xúc phạm, bạn có thể chọn im lặng tạm thời và báo cho giáo viên hoặc người lớn nếu cần.",
+          "Bạn có thể viết lại theo hướng: 'Mình đang rất bức xúc, nên mình xin phép không nói thêm lúc này để tránh làm mọi thứ tệ hơn.'.",
+          "Khi quá giận, bạn hãy dừng lại, hít sâu vài lần và không gửi bất kỳ câu nào mang tính công kích.",
+          "Nếu mâu thuẫn quá lớn, hãy tìm người hỗ trợ (bạn thân, giáo viên, phụ huynh) thay vì tiếp tục dùng lời nói làm tổn thương nhau."
+        ]
+      };
+
+      // Chuẩn hóa text: bỏ dấu, bỏ kí tự đặc biệt
+      function normalizeText(text) {
+        const accents = {
+          "à": "a", "á": "a", "ạ": "a", "ả": "a", "ã": "a", "â": "a", "ầ": "a", "ấ": "a", "ậ": "a", "ẩ": "a", "ẫ": "a", "ă": "a", "ằ": "a", "ắ": "a", "ặ": "a", "ẳ": "a", "ẵ": "a",
+          "è": "e", "é": "e", "ẹ": "e", "ẻ": "e", "ẽ": "e", "ê": "e", "ề": "e", "ế": "e", "ệ": "e", "ể": "e", "ễ": "e",
+          "ì": "i", "í": "i", "ị": "i", "ỉ": "i", "ĩ": "i",
+          "ò": "o", "ó": "o", "ọ": "o", "ỏ": "o", "õ": "o", "ô": "o", "ồ": "o", "ố": "o", "ộ": "o", "ổ": "o", "ỗ": "o", "ơ": "o", "ờ": "o", "ớ": "o", "ợ": "o", "ở": "o", "ỡ": "o",
+          "ù": "u", "ú": "u", "ụ": "u", "ủ": "u", "ũ": "u", "ư": "u", "ừ": "u", "ứ": "u", "ự": "u", "ử": "u", "ữ": "u",
+          "ỳ": "y", "ý": "y", "ỵ": "y", "ỷ": "y", "ỹ": "y",
+          "đ": "d"
+        };
+
+        return text
+          .toLowerCase()
+          .replace(
+            /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/g,
+            char => accents[char] || char
+          )
+          .replace(/[^a-z0-9\s]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      // Kiểm tra từ khóa với nhiều chiến lược
+      function containsKeyword(text, keyword) {
+  const normalizedText = normalizeText(text);
+  const normalizedKeyword = normalizeText(keyword);
+
+  if (!normalizedKeyword) return false;
+
+  // 1. ƯU TIÊN: khớp tuyệt đối (dùng cho từ ngắn như "cc", "dm", "vl"...)
+  if (normalizedText.trim() === normalizedKeyword.trim()) {
+    return true;
+  }
+
+  // 2. Khớp trực tiếp trong câu
+  if (normalizedText.includes(normalizedKeyword)) {
+    return true;
+  }
+
+  // 3. Bỏ khoảng trắng để bắt kiểu viết liền / viết tắt
+  const textNoSpaces = normalizedText.replace(/\s+/g, "");
+  const keywordNoSpaces = normalizedKeyword.replace(/\s+/g, "");
+  if (textNoSpaces.includes(keywordNoSpaces)) {
+    return true;
+  }
+
+  // 4. Match linh hoạt từng từ (dùng cho cụm nhiều từ)
+  const keywordWords = normalizedKeyword
+    .split(/\s+/)
+    .filter(w => w.length > 1); // bỏ từ 1 ký tự cho đỡ nhiễu
+
+  if (!keywordWords.length) return false;
+
+  const textWords = normalizedText.split(/\s+/);
+
+  const substitutions = {
+    "a": "[a4@]",
+    "e": "[e3]",
+    "i": "[i1!]",
+    "o": "[o0]",
+    "u": "u",
+    "s": "[sz5]",
+    "c": "[ck]",
+    "k": "[ck]",
+    "z": "[sz]"
+  };
+
+  const allWordsFound = keywordWords.every(keywordWord => {
+    return textWords.some(textWord => {
+      // match thường: chứa nhau
+      if (textWord.includes(keywordWord) || keywordWord.includes(textWord)) {
+        return true;
+      }
+
+      // match kiểu biến dạng (leet, chen ký tự)
+      try {
+        let pattern = keywordWord
+          .split("")
+          .map(ch => substitutions[ch] || ch)
+          .join("\\s*"); // cho phép chen ký tự
+
+        const regex = new RegExp(pattern, "i");
+        return regex.test(textWord);
+      } catch (e) {
+        return false;
+      }
+    });
+  });
+
+  return allWordsFound;
+}
+
+      function analyzeText(text) {
+  // 1. Trường hợp không có nội dung
+  if (!text || !text.trim()) {
+    return {
+      level: "safe",
+      score: 0,
+      keywords: [],
+      analysis: "Không có nội dung để phân tích.",
+      recommendation: "Vui lòng nhập văn bản cần kiểm tra."
+    };
+  }
+
+  const raw = text.trim().toLowerCase();
+
+  // 2. Bộ lọc chuỗi vô nghĩa / spam (không tính là căng thẳng)
+  // 👉 Danh sách từ NGẮN nhưng NGUY HIỂM: KHÔNG coi là spam
+  const dangerousShortTokens = ["cc", "dm", "vl", "vcl", "vkl", "clm"];
+
+  // Nếu đúng là một từ viết tắt nguy hiểm thì KHÔNG chạy bộ lọc spam
+  if (!dangerousShortTokens.includes(raw)) {
+    const meaninglessPatterns = [
+      /^([a-z])\1{2,}$/i,          // aaa, kkkk, hhhh
+      /^(ha)+$/i,                  // haha, hahaha
+      /^(hi)+$/i,                  // hihi, hihihi
+      /^(hàhà)+$/i,                // hàhà (nếu có gõ không dấu)
+      /^(\?{3,}|\.+|!{3,})$/,      // ???, ..... , !!!!
+      /^[hka]{4,}$/i,              // hhhh, kkkk, aaaa, khahah (tiếng cười kéo dài)
+      /^[a-z]{1,2}$/i              // 1–2 chữ cái lẻ tẻ: h, kk, aa,...
+    ];
+
+    for (const pattern of meaninglessPatterns) {
+      if (pattern.test(raw)) {
+        return {
+          level: "safe",
+          score: 0,
+          keywords: [],
+          analysis: "Nội dung được nhận diện là chuỗi ký tự vô nghĩa hoặc spam, không có yếu tố căng thẳng.",
+          recommendation: "Bạn có thể nhập một câu đầy đủ hơn để hệ thống phân tích chính xác hơn."
+        };
+      }
+    }
+  }
+
+  // 3. Tính điểm dựa trên riskKeywords
+  let score = 0;
+  let foundKeywords = [];
+
+  // Level 3
+  (riskKeywords.level3 || []).forEach(keyword => {
+    if (containsKeyword(text, keyword)) {
+      score += 3;
+      foundKeywords.push({ word: keyword, level: "level3" });
+    }
+  });
+
+  // Level 2
+  (riskKeywords.level2 || []).forEach(keyword => {
+    if (containsKeyword(text, keyword)) {
+      score += 2;
+      foundKeywords.push({ word: keyword, level: "level2" });
+    }
+  });
+
+  // Level 1
+  (riskKeywords.level1 || []).forEach(keyword => {
+    if (containsKeyword(text, keyword)) {
+      score += 1;
+      foundKeywords.push({ word: keyword, level: "level1" });
+    }
+  });
+
+  // 4. Xác định mức độ dựa trên sự xuất hiện của từ khóa từng level
+  let level, analysis, recommendation;
+
+  const hasLevel3 = foundKeywords.some(k => k.level === "level3");
+  const hasLevel2 = foundKeywords.some(k => k.level === "level2");
+  const hasLevel1 = foundKeywords.some(k => k.level === "level1");
+
+  if (score === 0) {
+    // Không có từ khóa nào
+    level = "safe";
+    analysis = "Nội dung được đánh giá là an toàn, không phát hiện các từ khóa có nguy cơ.";
+    recommendation = "Tiếp tục duy trì cách giao tiếp tích cực và tôn trọng như hiện tại.";
+  } else if (hasLevel3) {
+    // Có ít nhất một từ/cụm level 3 → Mức 3
+    level = "level3";
+    analysis = "Mức 3 (Nghiêm trọng): Ngôn ngữ mang tính xúc phạm, đe dọa hoặc bạo lực lời nói.";
+    recommendation = "Cần xử lý nghiêm túc, kết hợp giáo viên chủ nhiệm, phụ huynh và bộ phận tư vấn tâm lý để can thiệp kịp thời.";
+  } else if (hasLevel2) {
+    // Không có level3 nhưng có level2 → Mức 2
+    level = "level2";
+    analysis = "Mức 2 (Trung bình): Câu nói có khả năng gây tổn thương cảm xúc hoặc tạo xung đột trong giao tiếp.";
+    recommendation = "Cần can thiệp, giúp học sinh nhận thức rõ tác động của lời nói và luyện cách góp ý tích cực.";
+  } else if (hasLevel1) {
+    // Chỉ có level1 → Mức 1
+    level = "level1";
+    analysis = "Mức 1 (Nhẹ): Ngôn ngữ thể hiện sự mỉa mai hoặc khó chịu, có thể gây không thoải mái cho người nghe.";
+    recommendation = "Nên nhắc nhở học sinh điều chỉnh lời nói mềm mại hơn, tránh gây hiểu lầm.";
+  } else {
+    // Phòng hờ
+    level = "safe";
+    analysis = "Hệ thống không phát hiện rõ ràng từ khóa căng thẳng, nội dung tạm coi là an toàn.";
+    recommendation = "Nếu vẫn cảm thấy chưa phù hợp, giáo viên có thể xem xét thêm bối cảnh cụ thể.";
+  }
+
+  return {
+    level,
+    score,
+    keywords: foundKeywords,
+    analysis,
+    recommendation
+  };
+}
+
+
+      function getLevelSuggestions(level, count = 3) {
+        const list = levelSuggestions[level] || levelSuggestions.safe || [];
+        if (!list.length) return [];
+
+        const used = new Set();
+        const result = [];
+
+        while (result.length < count && result.length < list.length) {
+          const idx = Math.floor(Math.random() * list.length);
+          if (!used.has(idx)) {
+            used.add(idx);
+            result.push(list[idx]);
+          }
+        }
+        return result;
+      }
+
+      function displayResult(result) {
+        const container = document.getElementById("resultContainer");
+
+        const levelClasses = {
+          safe: "risk-safe",
+          level1: "risk-level1",
+          level2: "risk-level2",
+          level3: "risk-level3"
+        };
+
+        const levelTexts = {
+          safe: "✅ An toàn",
+          level1: "🟢 Mức 1 - Nhẹ",
+          level2: "🟡 Mức 2 - Trung bình",
+          level3: "🔴 Mức 3 - Nghiêm trọng"
+        };
+
+        const keywordsHtml =
+          result.keywords.length > 0
+            ? `
+          <div class="analysis-section">
+            <div class="analysis-title">Từ khóa phát hiện:</div>
+            <div class="keywords-list">
+              ${result.keywords
+                .map(k => `<span class="keyword-tag">${k.word}</span>`)
+                .join("")}
+            </div>
+          </div>`
+            : "";
+
+        const levelSugs = getLevelSuggestions(result.level, 3);
+        const suggestionsHtml = levelSugs.length
+          ? `
+          <div class="analysis-section">
+            <div class="analysis-title">Gợi ý diễn đạt lại phù hợp hơn:</div>
+            <div class="suggestions-container">
+              ${levelSugs
+                .map((sug, idx) => `
+                  <div class="suggestion-item" onclick='selectSuggestion(${JSON.stringify(
+                    sug
+                  )})'>
+                    <div class="suggestion-number">${idx + 1}</div>
+                    <div class="suggestion-text">${sug}</div>
+                  </div>
+                `)
+                .join("")}
+            </div>
+            <div class="analysis-content" style="font-size:11px; font-style:italic; color: var(--text-sub); margin-top:4px;">
+              💡 Nhấp vào câu gợi ý để đưa vào ô nhập liệu, sau đó có thể chỉnh sửa lại cho phù hợp với tình huống thực tế.
+            </div>
+          </div>`
+          : "";
+
+        container.innerHTML = `
+          <div class="result-card">
+            <div class="risk-level ${levelClasses[result.level]}">
+              ${levelTexts[result.level]}
+              <span style="margin-left: auto; font-size: 11px;">Điểm: ${result.score}</span>
+            </div>
+
+            <div class="analysis-section">
+              <div class="analysis-title">Phân tích:</div>
+              <div class="analysis-content">${result.analysis}</div>
+            </div>
+
+            ${keywordsHtml}
+
+            <div class="analysis-section">
+              <div class="analysis-title">Khuyến nghị chung:</div>
+              <div class="analysis-content">${result.recommendation}</div>
+            </div>
+
+            ${suggestionsHtml}
+          </div>
+        `;
+      }
+
+      function showLoading() {
+        const container = document.getElementById("resultContainer");
+        container.innerHTML = `
+          <div class="loading">
+            <div class="spinner"></div>
+            Đang phân tích văn bản...
+          </div>
+        `;
+      }
+
+      function showSuggestions() {
+        const container = document.getElementById("resultContainer");
+
+        const used = new Set();
+        const randomSuggestions = [];
+
+        while (
+          randomSuggestions.length < 3 &&
+          randomSuggestions.length < positiveSuggestions.length
+        ) {
+          const idx = Math.floor(Math.random() * positiveSuggestions.length);
+          if (!used.has(idx)) {
+            used.add(idx);
+            randomSuggestions.push(positiveSuggestions[idx]);
+          }
+        }
+
+        const suggestionsHtml = randomSuggestions
+          .map(
+            (sug, idx) => `
+            <div class="suggestion-item" onclick='selectSuggestion(${JSON.stringify(
+              sug
+            )})'>
+              <div class="suggestion-number">${idx + 1}</div>
+              <div class="suggestion-text">${sug}</div>
+            </div>
+          `
+          )
+          .join("");
+
+        container.innerHTML = `
+          <div class="result-card">
+            <div class="risk-level risk-safe">
+              💡 Gợi ý diễn đạt tích cực
+            </div>
+
+            <div class="analysis-section">
+              <div class="analysis-title">Các câu diễn đạt tích cực bạn có thể sử dụng:</div>
+              <div class="suggestions-container">
+                ${suggestionsHtml}
+              </div>
+            </div>
+
+            <div class="analysis-section">
+              <div class="analysis-content" style="font-style: italic; color: var(--text-sub);">
+                💡 Nhấp vào câu gợi ý để sao chép vào ô nhập liệu.
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function selectSuggestion(suggestion) {
+        document.getElementById("textInput").value = suggestion;
+
+        const container = document.getElementById("resultContainer");
+        container.innerHTML = `
+          <div class="result-card">
+            <div class="risk-level risk-safe">
+              ✅ Đã chọn gợi ý
+            </div>
+
+            <div class="analysis-section">
+              <div class="analysis-content">
+                Câu diễn đạt tích cực đã được thêm vào ô nhập liệu. Bạn có thể chỉnh sửa hoặc nhấn "Phân tích" để kiểm tra mức độ an toàn.
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ===== Nhập / Xuất bộ từ điển =====
+
+      function exportDictionary() {
+        const data = {
+          riskKeywords,
+          positiveSuggestions,
+          levelSuggestions
+        };
+
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "dictionary_config.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function importDictionaryFromFile(file) {
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const json = JSON.parse(evt.target.result);
+
+            if (json.riskKeywords) {
+              riskKeywords = json.riskKeywords;
+            }
+            if (json.positiveSuggestions) {
+              positiveSuggestions = json.positiveSuggestions;
+            }
+            if (json.levelSuggestions) {
+              levelSuggestions = json.levelSuggestions;
+            }
+
+            alert("✅ Đã nhập bộ từ điển thành công.");
+          } catch (err) {
+            console.error(err);
+            alert("❌ File không hợp lệ. Vui lòng kiểm tra lại nội dung JSON.");
+          }
+        };
+        reader.readAsText(file, "utf-8");
+      }
+
+      // Event listeners
+      document.getElementById("analyzeBtn").addEventListener("click", () => {
+        const text = document.getElementById("textInput").value;
+
+        if (!text.trim()) {
+          displayResult({
+            level: "safe",
+            score: 0,
+            keywords: [],
+            analysis: "Không có nội dung để phân tích.",
+            recommendation: "Vui lòng nhập văn bản cần kiểm tra."
+          });
+          return;
+        }
+
+        showLoading();
+        setTimeout(() => {
+          const result = analyzeText(text);
+          displayResult(result);
+        }, 1200);
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        document.getElementById("textInput").value = "";
+        document.getElementById("resultContainer").innerHTML = `
+          <p class="card-desc">
+            Nhập văn bản và nhấn "Phân tích" để xem kết quả đánh giá mức độ rủi ro.
+          </p>
+        `;
+      });
+
+      document.getElementById("suggestBtn").addEventListener("click", () => {
+        showSuggestions();
+      });
+
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        exportDictionary();
+      });
+
+      document.getElementById("importBtn").addEventListener("click", () => {
+        document.getElementById("importFile").click();
+      });
+
+      document.getElementById("importFile").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        importDictionaryFromFile(file);
+        e.target.value = "";
+      });
+
+      // Element SDK
+      async function onConfigChange(config) {
+        const mainTitle = config.main_title || defaultConfig.main_title;
+        const schoolName = config.school_name || defaultConfig.school_name;
+        const inputPlaceholder = config.input_placeholder || defaultConfig.input_placeholder;
+        const analyzeButtonText = config.analyze_button_text || defaultConfig.analyze_button_text;
+        const clearButtonText = config.clear_button_text || defaultConfig.clear_button_text;
+        const suggestButtonText = config.suggest_button_text || defaultConfig.suggest_button_text;
+
+        document.getElementById("main-title").textContent = mainTitle;
+        document.getElementById("school-name").textContent = schoolName;
+        document.getElementById("textInput").placeholder = inputPlaceholder;
+        document.getElementById("analyze-button-text").textContent = analyzeButtonText;
+        document.getElementById("clear-button-text").textContent = clearButtonText;
+        document.getElementById("suggest-button-text").textContent = suggestButtonText;
+      }
+
+      function mapToCapabilities(config) {
+        return {
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        };
+      }
+
+      function mapToEditPanelValues(config) {
+        return new Map([
+          ["main_title", config.main_title || defaultConfig.main_title],
+          ["school_name", config.school_name || defaultConfig.school_name],
+          ["input_placeholder", config.input_placeholder || defaultConfig.input_placeholder],
+          ["analyze_button_text", config.analyze_button_text || defaultConfig.analyze_button_text],
+          ["clear_button_text", config.clear_button_text || defaultConfig.clear_button_text],
+          ["suggest_button_text", config.suggest_button_text || defaultConfig.suggest_button_text]
+        ]);
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues
+        });
+      }
+    </script>
+  </body>
+</html>
